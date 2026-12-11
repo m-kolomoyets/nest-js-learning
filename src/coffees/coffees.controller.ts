@@ -9,11 +9,11 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { CoffeesService } from './coffees.service.js';
-import { Coffee } from './entities/coffee.entity.js';
-import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
-import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
-import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
+import { CoffeesService } from './coffees.service';
+import { Coffee } from './entities/coffee.entity';
+import { CreateCoffeeDto } from './dto/create-coffee.dto';
+import { UpdateCoffeeDto } from './dto/update-coffee.dto';
+import { PaginationQueryDto } from '@/common/dto/pagination-query.dto';
 
 @Controller('coffees')
 export class CoffeesController {

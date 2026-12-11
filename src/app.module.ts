@@ -1,10 +1,10 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
-import { CoffeesModule } from './coffees/coffees.module.js';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { CoffeesModule } from './coffees/coffees.module';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule, ConfigService } from '@nestjs/config';
-import { envSchema, type EnvSchema } from './config/env.schema.js';
+import { envSchema, type EnvSchema } from './config/env.schema';
 
 @Module({
   imports: [
