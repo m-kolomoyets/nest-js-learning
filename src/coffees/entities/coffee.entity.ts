@@ -26,6 +26,9 @@ export class Coffee {
     (flavor) => {
       return flavor.coffees;
     },
+    {
+      cascade: true,
+    },
   )
-  flavors: string[];
+  flavors: Flavor[];
 }
