@@ -16,6 +16,8 @@ import {
 } from '../lib/schemas/query.js';
 import { CoffeesService } from './coffees.service.js';
 import { Coffee } from './entities/coffee.entity.js';
+import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
+import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 
 @Controller('coffees')
 export class CoffeesController {
@@ -63,11 +65,10 @@ export class CoffeesController {
     };
   }
 
-  // TODO: add DTO
   @Post()
   // @HttpCode(HttpStatus.GONE)
-  create(@Body() body: Omit<Coffee, 'id'>) {
-    const newCoffee = this.coffeesService.create(body);
+  create(@Body() createCoffeeDto: CreateCoffeeDto) {
+    const newCoffee = this.coffeesService.create(createCoffeeDto);
 
     return {
       message: 'Coffee was created',
@@ -78,13 +79,13 @@ export class CoffeesController {
   @Patch(':id')
   update(
     @Param('id') id: Coffee['id'],
-    @Body() body: Partial<Omit<Coffee, 'id'>>,
+    @Body() updateCoffeeDto: UpdateCoffeeDto,
   ) {
     const coffeeToUpdate = this.coffeesService.findOne(id);
 
     const updatedCoffee = this.coffeesService.update(id, {
       ...coffeeToUpdate,
-      ...body,
+      ...updateCoffeeDto,
     });
 
     return {

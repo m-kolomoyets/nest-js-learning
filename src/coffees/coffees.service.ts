@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { Coffee } from './entities/coffee.entity.js';
+import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
+import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 
 @Injectable()
 export class CoffeesService {
@@ -29,7 +31,7 @@ export class CoffeesService {
   }
 
   // TODO: add DTO
-  create(createCoffeeDto: Omit<Coffee, 'id'>) {
+  create(createCoffeeDto: CreateCoffeeDto) {
     // NOTE: temp solution for unique ids;
     const newCoffeeId = new Date().getTime().toString();
 
@@ -44,7 +46,7 @@ export class CoffeesService {
   }
 
   // TODO: add DTO
-  update(id: Coffee['id'], updateCoffeeDto: Omit<Coffee, 'id'>) {
+  update(id: Coffee['id'], updateCoffeeDto: UpdateCoffeeDto) {
     const coffeeToUpdate = this.findOne(id);
 
     const updatedCoffee = { ...coffeeToUpdate, ...updateCoffeeDto };
