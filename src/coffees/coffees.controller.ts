@@ -1,15 +1,30 @@
-import { BadRequestException, Body, Controller, Get, HttpStatus, Param, Post } from '@nestjs/common';
+import {
+  BadRequestException,
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Patch,
+  Post,
+} from '@nestjs/common';
 
 @Controller('coffees')
 export class CoffeesController {
   @Get()
   findAll() {
-    return 'This method returns all coffees';
+    return {
+      message: 'This method returns all coffees',
+      coffees: [],
+    };
   }
 
   @Get('flavors')
   findFlavors() {
-    return 'This method returns all coffee flavors';
+    return {
+      message: 'This method returns all coffee flavors',
+      coffee: { name: 'Coffee 1' },
+    };
   }
 
   // @Get(':id')
@@ -30,16 +45,29 @@ export class CoffeesController {
     return `This method returns the #${id} coffee`;
   }
 
-
-
   // TODO: add DTO
   @Post()
   // @HttpCode(HttpStatus.GONE)
   create(@Body() body: Record<string, string>) {
-
     return {
       message: 'Coffee was created',
-      body
+      body,
+    };
+  }
+
+  @Patch(':id')
+  update(@Param('id') id: string, @Body() body: Record<string, string>) {
+    return {
+      message: `This method updates #${id} coffee`,
+      body,
+    };
+  }
+
+  @Delete(':id')
+  remove(@Param('id') id: string) {
+    return {
+      message: `This method removes #${id} coffee`,
+      id,
     };
   }
 }
