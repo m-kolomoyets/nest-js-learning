@@ -1,5 +1,5 @@
 import { IsString, MaxLength, MinLength } from 'class-validator';
-import { STRING_MAX_LENGTH_DEFAULT } from '../../lib/constants.js';
+import { STRING_MAX_LENGTH_DEFAULT } from '../../common/constants.js';
 
 export class CreateCoffeeDto {
   @IsString()

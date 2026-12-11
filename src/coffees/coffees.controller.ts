@@ -9,19 +9,19 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import { type PaginationQuerySchema } from '../lib/schemas/query.js';
 import { CoffeesService } from './coffees.service.js';
 import { Coffee } from './entities/coffee.entity.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 
 @Controller('coffees')
 export class CoffeesController {
   constructor(private readonly coffeesService: CoffeesService) {}
 
   @Get()
-  async findAll(@Query() query: PaginationQuerySchema) {
-    const coffees = await this.coffeesService.findAll();
+  async findAll(@Query() paginationQuery: PaginationQueryDto) {
+    const coffees = await this.coffeesService.findAll(paginationQuery);
 
     return {
       message: 'This method returns all coffees',
