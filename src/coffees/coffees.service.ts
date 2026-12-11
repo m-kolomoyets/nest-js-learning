@@ -13,13 +13,20 @@ export class CoffeesService {
   ) {}
 
   async findAll() {
-    const coffees =  await this.coffeeRepository.find();
+    const coffees = await this.coffeeRepository.find({
+      relations: {
+        flavors: true,
+      },
+    });
 
     return coffees;
   }
 
   async findOne(id: Coffee['id']) {
-    const coffee = await this.coffeeRepository.findOne({ where: { id } });
+    const coffee = await this.coffeeRepository.findOne({
+      where: { id },
+      relations: { flavors: true },
+    });
 
     if (!coffee) {
       throw new NotFoundException(`Coffee with id #${id} was not found.`);
