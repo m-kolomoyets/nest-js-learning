@@ -1,17 +1,15 @@
 import {
-  BadRequestException,
   Body,
   Controller,
   Delete,
   Get,
-  NotFoundException,
   Param,
+  ParseIntPipe,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
 import {
-  paginationQuerySchema,
   type PaginationQuerySchema,
 } from '../lib/schemas/query.js';
 import { CoffeesService } from './coffees.service.js';
@@ -24,7 +22,7 @@ export class CoffeesController {
   constructor(private readonly coffeesService: CoffeesService) {}
 
   @Get()
-  findAll(@Query() query: PaginationQuerySchema) {
+  async findAll(@Query() query: PaginationQuerySchema) {
     // TODO: generative query/body/params validation without declarative .parse
     // const validatedQuery = paginationQuerySchema.parse(query);
 
@@ -40,7 +38,7 @@ export class CoffeesController {
     //   coffees: [],
     // };
 
-    const coffees = this.coffeesService.findAll();
+    const coffees = await this.coffeesService.findAll();
 
     return {
       message: 'This method returns all coffees',
@@ -53,11 +51,11 @@ export class CoffeesController {
   //   return `This method returns the #${params.id} coffee`;
   // }
   @Get(':id')
-  findOne(
-    @Param('id') id: Coffee['id'],
+  async findOne(
+    @Param('id', ParseIntPipe) id: Coffee['id'],
     // @Res({ passthrough: true }) response: Response
   ) {
-    const coffee = this.coffeesService.findOne(id);
+    const coffee = await this.coffeesService.findOne(id);
 
     return {
       message: `This method returns the #${id} coffee`,
@@ -67,8 +65,8 @@ export class CoffeesController {
 
   @Post()
   // @HttpCode(HttpStatus.GONE)
-  create(@Body() createCoffeeDto: CreateCoffeeDto) {
-    const newCoffee = this.coffeesService.create(createCoffeeDto);
+  async create(@Body() createCoffeeDto: CreateCoffeeDto) {
+    const newCoffee = await this.coffeesService.create(createCoffeeDto);
 
     return {
       message: 'Coffee was created',
@@ -77,16 +75,11 @@ export class CoffeesController {
   }
 
   @Patch(':id')
-  update(
-    @Param('id') id: Coffee['id'],
+  async update(
+    @Param('id', ParseIntPipe) id: Coffee['id'],
     @Body() updateCoffeeDto: UpdateCoffeeDto,
   ) {
-    const coffeeToUpdate = this.coffeesService.findOne(id);
-
-    const updatedCoffee = this.coffeesService.update(id, {
-      ...coffeeToUpdate,
-      ...updateCoffeeDto,
-    });
+    const updatedCoffee = await this.coffeesService.update(id, updateCoffeeDto);
 
     return {
       message: `This method updates #${id} coffee`,
@@ -95,8 +88,8 @@ export class CoffeesController {
   }
 
   @Delete(':id')
-  remove(@Param('id') id: Coffee['id']) {
-    const removedCoffee = this.coffeesService.remove(id);
+  async remove(@Param('id', ParseIntPipe) id: Coffee['id']) {
+    const removedCoffee = await this.coffeesService.remove(id);
 
     return {
       message: `This method removes #${id} coffee`,

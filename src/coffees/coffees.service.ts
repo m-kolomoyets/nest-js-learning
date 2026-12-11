@@ -2,63 +2,54 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { Coffee } from './entities/coffee.entity.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
 
 @Injectable()
 export class CoffeesService {
-  // TODO: integrate DB pool
-  private coffees: Map<Coffee['id'], Coffee> = new Map<Coffee['id'], Coffee>([
-    [
-      '1',
-      {
-        id: '1',
-        name: 'Shipwreck Roast',
-        brand: 'Buddy Brew',
-        flavors: ['chocolate', 'vanilla'],
-      },
-    ],
-  ]);
+  constructor(
+    @InjectRepository(Coffee)
+    private readonly coffeeRepository: Repository<Coffee>,
+  ) {}
 
-  findAll() {
-    return [...this.coffees.values()];
+  async findAll() {
+    const coffees =  await this.coffeeRepository.find();
+
+    return coffees;
   }
 
-  findOne(id: Coffee['id']): Coffee {
-    if (!this.coffees.has(id)) {
+  async findOne(id: Coffee['id']) {
+    const coffee = await this.coffeeRepository.findOne({ where: { id } });
+
+    if (!coffee) {
       throw new NotFoundException(`Coffee with id #${id} was not found.`);
     }
 
-    return this.coffees.get(id)!;
+    return coffee;
   }
 
   create(createCoffeeDto: CreateCoffeeDto) {
-    // NOTE: temp solution for unique ids;
-    const newCoffeeId = new Date().getTime().toString();
+    const coffee = this.coffeeRepository.create(createCoffeeDto);
 
-    const newCoffee = {
-      id: newCoffeeId,
-      ...createCoffeeDto,
-    };
-
-    this.coffees.set(newCoffeeId, newCoffee);
-
-    return newCoffee;
+    return this.coffeeRepository.save(coffee);
   }
 
-  update(id: Coffee['id'], updateCoffeeDto: UpdateCoffeeDto) {
-    const coffeeToUpdate = this.findOne(id);
+  async update(id: Coffee['id'], updateCoffeeDto: UpdateCoffeeDto) {
+    const coffee = await this.coffeeRepository.preload({
+      id,
+      ...updateCoffeeDto,
+    });
 
-    const updatedCoffee = { ...coffeeToUpdate, ...updateCoffeeDto };
+    if (!coffee) {
+      throw new NotFoundException(`Coffee with id #${id} was not found.`);
+    }
 
-    this.coffees.set(id, updatedCoffee);
-
-    return updatedCoffee;
+    return this.coffeeRepository.save(coffee);
   }
 
-  remove(id: Coffee['id']) {
-    const coffeeToDelete = this.findOne(id);
+  async remove(id: Coffee['id']) {
+    const coffee = await this.findOne(id);
 
-    this.coffees.delete(id);
-
-    return coffeeToDelete;
+    return this.coffeeRepository.remove(coffee);
   }
 }
