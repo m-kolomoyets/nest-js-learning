@@ -4,38 +4,45 @@ import {
   Controller,
   Delete,
   Get,
+  NotFoundException,
   Param,
   Patch,
   Post,
   Query,
 } from '@nestjs/common';
-import { paginationQuerySchema, type PaginationQuerySchema } from '../lib/schemas/query.js';
+import {
+  paginationQuerySchema,
+  type PaginationQuerySchema,
+} from '../lib/schemas/query.js';
+import { CoffeesService } from './coffees.service.js';
+import { Coffee } from './entities/coffee.entity.js';
 
 @Controller('coffees')
 export class CoffeesController {
+  constructor(private readonly coffeesService: CoffeesService) {}
+
   @Get()
   findAll(@Query() query: PaginationQuerySchema) {
     // TODO: generative query/body/params validation without declarative .parse
-    const validatedQuery = paginationQuerySchema.parse(query);
+    // const validatedQuery = paginationQuerySchema.parse(query);
 
-    const { page, page_size } = validatedQuery;
+    // const { page, page_size } = validatedQuery;
+
+    // return {
+    //   message: 'This method returns all coffees',
+    //   total: 1,
+    //   page,
+    //   page_size,
+    //   next_page: null,
+    //   prev_page: null,
+    //   coffees: [],
+    // };
+
+    const coffees = this.coffeesService.findAll();
 
     return {
       message: 'This method returns all coffees',
-      total: 1,
-      page,
-      page_size,
-      next_page: null,
-      prev_page: null,
-      coffees: [],
-    };
-  }
-
-  @Get('flavors')
-  findFlavors() {
-    return {
-      message: 'This method returns all coffee flavors',
-      coffee: { name: 'Coffee 1' },
+      coffees,
     };
   }
 
@@ -45,41 +52,54 @@ export class CoffeesController {
   // }
   @Get(':id')
   findOne(
-    @Param('id') id: string,
+    @Param('id') id: Coffee['id'],
     // @Res({ passthrough: true }) response: Response
   ) {
-    // Like smth that looks like the check whether id exists in DB
-    if (id === '42') {
-      // response.status(HttpStatus.BAD_REQUEST).send('Id is invalid');
-      throw new BadRequestException('Id is invalid');
-    }
+    const coffee = this.coffeesService.findOne(id);
 
-    return `This method returns the #${id} coffee`;
+    return {
+      message: `This method returns the #${id} coffee`,
+      coffee,
+    };
   }
 
   // TODO: add DTO
   @Post()
   // @HttpCode(HttpStatus.GONE)
-  create(@Body() body: Record<string, string>) {
+  create(@Body() body: Omit<Coffee, 'id'>) {
+    const newCoffee = this.coffeesService.create(body);
+
     return {
       message: 'Coffee was created',
-      body,
+      coffee: newCoffee,
     };
   }
 
   @Patch(':id')
-  update(@Param('id') id: string, @Body() body: Record<string, string>) {
+  update(
+    @Param('id') id: Coffee['id'],
+    @Body() body: Partial<Omit<Coffee, 'id'>>,
+  ) {
+    const coffeeToUpdate = this.coffeesService.findOne(id);
+
+    const updatedCoffee = this.coffeesService.update(id, {
+      ...coffeeToUpdate,
+      ...body,
+    });
+
     return {
       message: `This method updates #${id} coffee`,
-      body,
+      coffee: updatedCoffee,
     };
   }
 
   @Delete(':id')
-  remove(@Param('id') id: string) {
+  remove(@Param('id') id: Coffee['id']) {
+    const removedCoffee = this.coffeesService.remove(id);
+
     return {
       message: `This method removes #${id} coffee`,
-      id,
+      coffee: removedCoffee,
     };
   }
 }
