@@ -3,7 +3,7 @@ import { Coffee } from './entities/coffee.entity';
 import { CreateCoffeeDto } from './dto/create-coffee.dto';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { In, Repository } from 'typeorm';
 import { Flavor } from './entities/flavor.entity';
 import { PaginationQueryDto } from '@/common/dto/pagination-query.dto';
 
@@ -45,11 +45,7 @@ export class CoffeesService {
   }
 
   async create(createCoffeeDto: CreateCoffeeDto) {
-    const flavors = await Promise.all(
-      createCoffeeDto.flavors.map((flavor) => {
-        return this.preloadFlavorByName(flavor);
-      }),
-    );
+    const flavors = await this.preloadFlavorsByName(createCoffeeDto.flavors);
 
     const coffee = this.coffeeRepository.create({
       ...createCoffeeDto,
@@ -60,18 +56,15 @@ export class CoffeesService {
   }
 
   async update(id: Coffee['id'], updateCoffeeDto: UpdateCoffeeDto) {
-    const flavorsToUpdateInCoffee = updateCoffeeDto?.flavors ?? [];
-
-    const flavors = await Promise.all(
-      flavorsToUpdateInCoffee.map((flavor) => {
-        return this.preloadFlavorByName(flavor);
-      }),
-    );
+    // Omitted `flavors` means "leave flavors unchanged", not "remove all".
+    const flavors =
+      updateCoffeeDto.flavors &&
+      (await this.preloadFlavorsByName(updateCoffeeDto.flavors));
 
     const coffee = await this.coffeeRepository.preload({
       id,
       ...updateCoffeeDto,
-      flavors
+      flavors,
     });
 
     if (!coffee) {
@@ -87,14 +80,20 @@ export class CoffeesService {
     return this.coffeeRepository.remove(coffee);
   }
 
-  // (??) Separate module for Flavors ??
-  private async preloadFlavorByName(name: string) {
-    const flavor = await this.flavorRepository.findOne({ where: { name } });
+  // Upsert keyed on the unique `name` column, so duplicate names in one request
+  // or concurrent requests never create duplicate flavor rows.
+  private async preloadFlavorsByName(names: string[]) {
+    const uniqueNames = [...new Set(names)];
 
-    if (!flavor) {
-      return this.flavorRepository.create({ name });
+    if (uniqueNames.length === 0) {
+      return [];
     }
 
-    return flavor;
+    await this.flavorRepository.upsert(
+      uniqueNames.map((name) => ({ name })),
+      { conflictPaths: ['name'], skipUpdateIfNoValuesChanged: true },
+    );
+
+    return this.flavorRepository.find({ where: { name: In(uniqueNames) } });
   }
 }

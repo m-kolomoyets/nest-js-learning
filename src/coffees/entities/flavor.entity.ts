@@ -6,7 +6,7 @@ export class Flavor {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @Column()
+  @Column({ unique: true })
   name: string;
 
   @ManyToMany(
@@ -17,5 +17,5 @@ export class Flavor {
       return coffee.flavors;
     },
   )
-  coffees: string[];
+  coffees: Coffee[];
 }
