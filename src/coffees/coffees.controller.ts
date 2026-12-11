@@ -9,9 +9,7 @@ import {
   Post,
   Query,
 } from '@nestjs/common';
-import {
-  type PaginationQuerySchema,
-} from '../lib/schemas/query.js';
+import { type PaginationQuerySchema } from '../lib/schemas/query.js';
 import { CoffeesService } from './coffees.service.js';
 import { Coffee } from './entities/coffee.entity.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
@@ -23,21 +21,6 @@ export class CoffeesController {
 
   @Get()
   async findAll(@Query() query: PaginationQuerySchema) {
-    // TODO: generative query/body/params validation without declarative .parse
-    // const validatedQuery = paginationQuerySchema.parse(query);
-
-    // const { page, page_size } = validatedQuery;
-
-    // return {
-    //   message: 'This method returns all coffees',
-    //   total: 1,
-    //   page,
-    //   page_size,
-    //   next_page: null,
-    //   prev_page: null,
-    //   coffees: [],
-    // };
-
     const coffees = await this.coffeesService.findAll();
 
     return {
@@ -46,15 +29,8 @@ export class CoffeesController {
     };
   }
 
-  // @Get(':id')
-  // findOne(@Param() params: { id: string }) {
-  //   return `This method returns the #${params.id} coffee`;
-  // }
   @Get(':id')
-  async findOne(
-    @Param('id', ParseIntPipe) id: Coffee['id'],
-    // @Res({ passthrough: true }) response: Response
-  ) {
+  async findOne(@Param('id', ParseIntPipe) id: Coffee['id']) {
     const coffee = await this.coffeesService.findOne(id);
 
     return {
@@ -64,7 +40,6 @@ export class CoffeesController {
   }
 
   @Post()
-  // @HttpCode(HttpStatus.GONE)
   async create(@Body() createCoffeeDto: CreateCoffeeDto) {
     const newCoffee = await this.coffeesService.create(createCoffeeDto);
 
