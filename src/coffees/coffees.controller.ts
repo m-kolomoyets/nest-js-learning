@@ -7,14 +7,26 @@ import {
   Param,
   Patch,
   Post,
+  Query,
 } from '@nestjs/common';
+import { paginationQuerySchema, type PaginationQuerySchema } from '../lib/schemas/query.js';
 
 @Controller('coffees')
 export class CoffeesController {
   @Get()
-  findAll() {
+  findAll(@Query() query: PaginationQuerySchema) {
+    // TODO: generative query/body/params validation without declarative .parse
+    const validatedQuery = paginationQuerySchema.parse(query);
+
+    const { page, page_size } = validatedQuery;
+
     return {
       message: 'This method returns all coffees',
+      total: 1,
+      page,
+      page_size,
+      next_page: null,
+      prev_page: null,
       coffees: [],
     };
   }
