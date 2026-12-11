@@ -30,7 +30,6 @@ export class CoffeesService {
     return this.coffees.get(id)!;
   }
 
-  // TODO: add DTO
   create(createCoffeeDto: CreateCoffeeDto) {
     // NOTE: temp solution for unique ids;
     const newCoffeeId = new Date().getTime().toString();
@@ -45,7 +44,6 @@ export class CoffeesService {
     return newCoffee;
   }
 
-  // TODO: add DTO
   update(id: Coffee['id'], updateCoffeeDto: UpdateCoffeeDto) {
     const coffeeToUpdate = this.findOne(id);
 
